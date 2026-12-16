@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rotation money (Demo)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e293b;
+      --accent: #2563eb;
+      --bg: #f9fafb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-sub: #6b7280;
+      --border: #e5e7eb;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warning: #b45309;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'Sarabun', sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    header span.subtitle {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+    }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 32px;
+      overflow-x: auto;
+    }
+    .nav-btn {
+      padding: 8px 16px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { color: var(--primary); background: #f3f4f6; }
+    .nav-btn.active { background: var(--primary); color: #ffffff; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .sub-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sub-btn {
+      padding: 5px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sub-pane { display: none; }
+    .sub-pane.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 32px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 32px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+    @media (max-width: 1024px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+    .card-sub { font-size: 0.9rem; color: var(--text-sub); margin-top: 2px; }
+
+    .sched-header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      height: 100%;
+    }
+    .sched-header-card:hover { border-color: #cbd5e1; background: #fcfcfd; }
+    .sched-headline { margin: 2px 0 0; font-size: 1.08rem; font-weight: 700; color: var(--primary); }
+    .sched-meta-line { font-size: 0.88rem; color: var(--text-sub); }
+    .sched-status { font-size: 0.84rem; padding: 2px 10px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+    .st-upcoming { background: #fef9c3; color: #854d0e; }
+    .st-open { background: #dcfce7; color: #166534; }
+    .st-done { background: #f3f4f6; color: #4b5563; }
+    .detail-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .chart-box { display: flex; flex-direction: column; gap: 18px; margin-top: 6px; }
+    .bar-item { display: flex; flex-direction: column; gap: 6px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 1rem; }
+    .bar-meta span { font-weight: 600; color: var(--text); }
+    .bar-meta strong { color: var(--primary); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: #f3f4f6; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #334155; border-radius: 99px; }
+    .bar-sub { font-size: 0.88rem; color: var(--text-sub); }
+
+    .group-txt { font-weight: 700; color: var(--text-sub); font-size: 0.92rem; }
+    .room-sub { font-size: 0.84rem; color: var(--text-sub); display: block; }
+
+    .data-list { display: flex; flex-direction: column; gap: 4px; }
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.96rem;
+      padding: 6px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .data-row:last-child { border-bottom: none; }
+    .data-row span { color: var(--text-sub); }
+    .data-row strong { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .price-banner {
+      background: #f9fafb;
+      border-top: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .price-banner span { font-size: 0.9rem; color: var(--text-sub); }
+    .price-banner strong { font-size: 1.15rem; color: var(--primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-card span { font-size: 0.9rem; color: var(--text-sub); }
+    .kpi-card strong { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 32px 0 16px;
+    }
+    .sec-head:first-child { margin-top: 0; }
+    .sec-head h2 { margin: 0; font-size: 1.18rem; font-weight: 700; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #334155; }
+    .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-outline:hover { background: #f9fafb; }
+    .copy-btn {
+      padding: 1px 7px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-sub);
+      margin-left: 6px;
+    }
+    .copy-btn:hover { color: var(--primary); background: #f3f4f6; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.9rem; font-weight: 600; color: var(--text-sub); }
+    input[type="text"], input[type="number"], input[type="date"], select {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.96rem;
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+    input[type="file"] {
+      padding: 14px;
+      border: 1px dashed #cbd5e1;
+      background: #f9fafb;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 0.94rem;
+    }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; width: 100%; margin-bottom: 32px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; min-width: 960px; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+    th { background: #f9fafb; font-weight: 700; color: var(--text-sub); font-size: 0.9rem; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fcfcfd; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .status-paid { color: var(--success); font-weight: 600; }
+    .status-due { color: var(--danger); font-weight: 600; }
+    .status-refund { color: var(--warning); font-weight: 600; }
+    .muted-dash { color: #d1d5db; }
+    .slip-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+
+    .ocr-box { margin-top: 14px; display: none; background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .ocr-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .ocr-header img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .modal-head h3 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+    .close-btn { background: none; border: none; font-size: 1.35rem; cursor: pointer; color: var(--text-sub); }
+    .meter-panel { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .meter-panel-head { display: flex; justify-content: space-between; font-size: 0.92rem; font-weight: 700; margin-bottom: 8px; }
+    .meter-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>💸 Rotation money</h1>
+      <span class="subtitle">โหมดใช้งานอิสระ (บันทึกในเครื่อง) • สุรินทร์ • ตรัง • ปราจีนบุรี • กลุ่ม B / E / H</span>
+    </div>
+    <button class="btn-outline" style="width:auto;" onclick="resetDemoData()">↻ รีเซ็ตข้อมูลเริ่มต้น</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="nav-pills">
+    <button class="nav-btn active" onclick="switchMainTab('home-overview', this)">👤 ค่าใช้จ่ายรายคน & กำหนดการจ่าย</button>
+    <button class="nav-btn" onclick="switchMainTab('rotation-table', this)">🔄 ตารางวนเข้า-ออก</button>
+    <button class="nav-btn" onclick="switchMainTab('group-expenses', this)">💰 ค่าใช้จ่ายต่อกลุ่ม</button>
+    <button class="nav-btn" onclick="switchMainTab('members-manage', this)">🛏️ เลือกห้องพัก & บัญชี</button>
+    <button class="nav-btn" onclick="switchMainTab('payment', this)">🧾 แนบสลิปโอนเงิน</button>
+  </div>
+
+  <div id="tab-home-overview" class="tab-pane active">
+    <div class="sec-head">
+      <div>
+        <h2>📅 กำหนดการจ่ายเงิน</h2>
+        <div style="font-size:0.9rem; color:var(--text-sub);">แตะที่หัวข้อเพื่อดูรายละเอียดและแก้ไข</div>
+      </div>
+      <button class="btn" onclick="openScheduleModal(null)">+ เพิ่มกำหนดการ</button>
+    </div>
+    <div class="grid-3" id="payment-schedule-cards"></div>
+
+    <div class="sec-head">
+      <div>
+        <h2>👤 ค่าใช้จ่ายรายคนรวมทั้งหมด (<span id="home-count-all">0</span> คน)</h2>
+        <div style="font-size:0.9rem; color:var(--text-sub);">ยอดค่าห้อง ค่าน้ำไฟ และมัดจำรายห้องของแต่ละคน</div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <div class="sub-pills">
+          <button class="sub-btn active" onclick="filterHomeMembers('ALL', this)">ทุกคน</button>
+          <button class="sub-btn" onclick="filterHomeMembers('B', this)">กลุ่ม B</button>
+          <button class="sub-btn" onclick="filterHomeMembers('E', this)">กลุ่ม E</button>
+          <button class="sub-btn" onclick="filterHomeMembers('H', this)">กลุ่ม H</button>
+        </div>
+        <input type="text" id="home-search-name" placeholder="🔍 ค้นหาชื่อ..." oninput="renderHomeAllMembersTable()" style="max-width:185px;">
+      </div>
+    </div>
+
+    <div class="grid-4" id="home-members-kpi"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ชื่อ</th>
+            <th>กลุ่ม</th>
+            <th>บัญชีรับโอน / คืนมัดจำ</th>
+            <th class="num">สุรินทร์</th>
+            <th class="num">ตรัง</th>
+            <th class="num">ปราจีนบุรี</th>
+            <th class="num">มัดจำ</th>
+            <th class="num">รวมต้องโอน</th>
+            <th class="num">จ่ายแล้ว</th>
+            <th class="num">คงเหลือ</th>
+            <th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody id="home-all-members-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <h3 class="card-title">📈 กราฟเปรียบเทียบค่าที่พักแยกตามจังหวัด</h3>
+          <div class="card-sub">รวมค่าเช่า + ค่าน้ำไฟ ของสุรินทร์ ตรัง และปราจีนบุรี</div>
+        </div>
+      </div>
+      <div class="chart-box" id="province-bar-chart"></div>
+    </div>
+  </div>
+
+  <div id="tab-rotation-table" class="tab-pane">
+    <div class="sec-head">
+      <h2>🏠 ตารางวนเข้า-ออก & มิเตอร์น้ำ-ไฟ</h2>
+      <div class="sub-pills">
+        <button class="sub-btn active" onclick="filterProvinceHome('สุรินทร์', this)">สุรินทร์ (ทั้งหลัง)</button>
+        <button class="sub-btn" onclick="filterProvinceHome('ตรัง', this)">ตรัง (2 ห้อง)</button>
+        <button class="sub-btn" onclick="filterProvinceHome('ปราจีนบุรี', this)">ปราจีนบุรี (3 ห้อง)</button>
+      </div>
+    </div>
+    <div class="grid-3" id="home-slots-cards"></div>
+
+    <div class="sec-head">
+      <h2>💼 สรุปมัดจำแยกตามจังหวัดและห้อง</h2>
+    </div>
+    <div class="grid-3" id="room-deposit-cards"></div>
+  </div>
+
+  <div id="tab-group-expenses" class="tab-pane">
+    <div class="sub-pills" style="margin-bottom:24px;">
+      <button class="sub-btn active" onclick="switchGroupSubTab('B', this)">กลุ่ม B</button>
+      <button class="sub-btn" onclick="switchGroupSubTab('E', this)">กลุ่ม E</button>
+      <button class="sub-btn" onclick="switchGroupSubTab('H', this)">กลุ่ม H</button>
+    </div>
+
+    <div id="sub-B" class="sub-pane active"></div>
+    <div id="sub-E" class="sub-pane"></div>
+    <div id="sub-H" class="sub-pane"></div>
+  </div>
+
+  <div id="tab-members-manage" class="tab-pane">
+    <div class="sec-head">
+      <div>
+        <h2>🛏️ เลือกห้องพักของแต่ละคน</h2>
+        <div style="font-size:0.9rem; color:var(--text-sub);">เลือกห้องที่แต่ละคนอยู่จริงแล้วกดบันทึก</div>
+      </div>
+      <div class="sub-pills">
+        <button class="sub-btn active" onclick="filterManageGroup('ALL', this)">ทุกคน</button>
+        <button class="sub-btn" onclick="filterManageGroup('B', this)">กลุ่ม B</button>
+        <button class="sub-btn" onclick="filterManageGroup('E', this)">กลุ่ม E</button>
+        <button class="sub-btn" onclick="filterManageGroup('H', this)">กลุ่ม H</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table style="min-width:920px;">
+        <thead>
+          <tr>
+            <th>ชื่อ</th>
+            <th>กลุ่ม</th>
+            <th style="text-align:center;">สุรินทร์</th>
+            <th>ห้องพักตรัง</th>
+            <th>ห้องพักปราจีนบุรี</th>
+            <th>ธนาคาร</th>
+            <th>เลขที่บัญชี / พร้อมเพย์</th>
+            <th>บันทึก</th>
+          </tr>
+        </thead>
+        <tbody id="edit-bank-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <h3 class="card-title">➕ เพิ่มรายชื่อสมาชิกใหม่</h3>
+          <div class="card-sub">เพิ่มลงในระบบและคำนวณยอดทันที</div>
+        </div>
+      </div>
+      <form onsubmit="submitMember(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>ชื่อเล่น / ชื่อ-สกุล</label>
+            <input type="text" id="new-mem-name" required placeholder="ระบุชื่อ">
+          </div>
+          <div class="form-group">
+            <label>กลุ่มหลัก</label>
+            <select id="new-mem-group" required>
+              <option value="B">กลุ่ม B (ตรัง → ปราจีน → สุรินทร์)</option>
+              <option value="E">กลุ่ม E (ปราจีน → สุรินทร์ → ตรัง)</option>
+              <option value="H">กลุ่ม H (สุรินทร์ → ตรัง → ปราจีน)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>สุรินทร์</label>
+            <select id="new-stay-surin">
+              <option value="1">เข้าพักสุรินทร์</option>
+              <option value="0">ไม่ได้พัก</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ห้องพักตรัง</label>
+            <select id="new-trang-room"></select>
+          </div>
+          <div class="form-group">
+            <label>ห้องพักปราจีนบุรี</label>
+            <select id="new-prachin-room"></select>
+          </div>
+          <div class="form-group">
+            <label>ธนาคาร</label>
+            <input type="text" id="new-mem-bank" placeholder="เช่น กสิกร/Kbank">
+          </div>
+          <div class="form-group">
+            <label>เลขที่บัญชี / พร้อมเพย์</label>
+            <input type="text" id="new-mem-acc" placeholder="เช่น 091-8-95051-6">
+          </div>
+        </div>
+        <button type="submit" class="btn" style="margin-top:14px;">เพิ่มรายชื่อ</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="tab-payment" class="tab-pane">
+    <div class="card" style="margin-bottom:28px;">
+      <div class="card-top">
+        <div>
+          <h3 class="card-title">🧾 แนบสลิปโอนเงิน</h3>
+          <div class="card-sub">สแกนยอดเงิน ผู้รับโอน และเวลาจากสลิปอัตโนมัติ</div>
+        </div>
+      </div>
+      <form id="tx-form" onsubmit="submitTransaction(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>ชื่อของคุณ</label>
+            <select id="tx-name" required onchange="autoSelectGroup()"></select>
+          </div>
+          <div class="form-group">
+            <label>กลุ่ม</label>
+            <input type="text" id="tx-group-display" readonly style="background:#f9fafb;">
+            <input type="hidden" id="tx-group">
+          </div>
+          <div class="form-group">
+            <label>จังหวัด / รอบ / ห้อง</label>
+            <select id="tx-slot" required></select>
+          </div>
+          <div class="form-group">
+            <label>ประเภทรายการ</label>
+            <select id="tx-type" required>
+              <option value="จ่ายค่าห้อง">จ่ายค่าห้อง</option>
+              <option value="จ่ายค่าน้ำค่าไฟ">จ่ายค่าน้ำค่าไฟ</option>
+              <option value="จ่ายมัดจำ">จ่ายมัดจำ</option>
+              <option value="รับเงินมัดจำคืน">รับเงินมัดจำคืน</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>เลือกรูปสลิป</label>
+            <input type="file" id="tx-slip" accept="image/*" required onchange="handleSlipUpload(event)">
+          </div>
+        </div>
+
+        <div id="ocr-result-box" class="ocr-box">
+          <div class="ocr-header">
+            <img id="slip-preview-img" src="" alt="สลิป">
+            <div>
+              <div id="ocr-status-text" style="font-size:0.95rem; font-weight:700;">⏳ กำลังอ่านสลิป...</div>
+              <div style="font-size:0.88rem; color:var(--text-sub);">ตรวจสอบความถูกต้องก่อนกดบันทึก</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>จำนวนเงิน (บาท)</label>
+              <input type="number" id="tx-amount" step="0.01" min="0.01" required>
+            </div>
+            <div class="form-group">
+              <label>โอนให้ใคร</label>
+              <input type="text" id="tx-recipient" required>
+            </div>
+            <div class="form-group">
+              <label>เวลาในสลิป</label>
+              <input type="text" id="tx-sliptime" required>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit-tx" class="btn" style="margin-top:16px; width:100%;" disabled>บันทึกสลิป</button>
+      </form>
+    </div>
+
+    <div class="sec-head"><h2>🕒 ประวัติการโอนเงินล่าสุด</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>เวลาบันทึก</th>
+            <th>ผู้โอน</th>
+            <th>กลุ่ม</th>
+            <th>รายการที่พัก</th>
+            <th>ประเภท</th>
+            <th class="num">จำนวนเงิน</th>
+            <th>โอนให้ใคร</th>
+            <th>เวลาในสลิป</th>
+            <th>สลิป</th>
+          </tr>
+        </thead>
+        <tbody id="tx-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="view-schedule-modal" class="modal-backdrop" onclick="if(event.target===this) closeViewScheduleModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="v-sched-round">รายละเอียดกำหนดการ</h3>
+      <button class="close-btn" onclick="closeViewScheduleModal()">&times;</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <strong id="v-sched-title" style="font-size:1.12rem;"></strong>
+      <span id="v-sched-status" class="sched-status st-upcoming"></span>
+    </div>
+    <div class="detail-box">
+      <div><strong>วันครบกำหนดชำระ:</strong> <span id="v-sched-date"></span></div>
+      <div style="margin-top:4px;"><strong>กลุ่มที่เกี่ยวข้อง:</strong> <span id="v-sched-groups"></span></div>
+      <div style="margin-top:6px;"><strong>รายละเอียด / ยอดที่ต้องโอน:</strong><br><span id="v-sched-detail"></span></div>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="btn-outline" onclick="closeViewScheduleModal()">ปิด</button>
+      <button class="btn" style="flex:1;" onclick="editFromViewSchedule()">แก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<div id="schedule-modal" class="modal-backdrop" onclick="if(event.target===this) closeScheduleModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="sched-modal-title">เพิ่มกำหนดการจ่ายเงิน</h3>
+      <button class="close-btn" onclick="closeScheduleModal()">&times;</button>
+    </div>
+    <input type="hidden" id="s-rowIndex">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>ลำดับงวด</label>
+        <input type="text" id="s-round" placeholder="เช่น งวดที่ 1">
+      </div>
+      <div class="form-group">
+        <label>วันครบกำหนดชำระ</label>
+        <input type="date" id="s-date">
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:10px;">
+      <label>จั่วหัว / รายการที่จ่าย</label>
+      <input type="text" id="s-title" placeholder="เช่น งวดที่ 1 • ค่าเช่าและมัดจำ">
+    </div>
+
+    <div class="form-grid" style="margin-top:10px;">
+      <div class="form-group">
+        <label>กลุ่มที่เกี่ยวข้อง</label>
+        <input type="text" id="s-groups" placeholder="เช่น ทุกกลุ่ม (B, E, H)">
+      </div>
+      <div class="form-group">
+        <label>สถานะ</label>
+        <select id="s-status">
+          <option value="กำลังจะถึง">กำลังจะถึง</option>
+          <option value="เปิดรับโอน">เปิดรับโอน</option>
+          <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:10px;">
+      <label>รายละเอียด / ยอดที่ต้องโอน</label>
+      <input type="text" id="s-detail" placeholder="เช่น โอนเข้าบัญชีกลางพร้อมแนบสลิป">
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:16px;">
+      <button id="btn-del-sched" class="btn-outline" style="color:var(--danger); display:none;" onclick="removeSchedule()">ลบ</button>
+      <button class="btn-outline" onclick="closeScheduleModal()">ยกเลิก</button>
+      <button class="btn" style="flex:2;" onclick="submitScheduleModal()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div id="edit-room-modal" class="modal-backdrop" onclick="if(event.target===this) closeRoomModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modal-title">แก้ไขข้อมูลห้องพัก</h3>
+      <button class="close-btn" onclick="closeRoomModal()">&times;</button>
+    </div>
+    <input type="hidden" id="m-rowIndex">
+
+    <div class="form-grid">
+      <div class="form-group" style="grid-column: span 2;">
+        <label>ชื่อห้อง</label>
+        <input type="text" id="m-room" placeholder="เช่น ห้อง 1 / บ้านใหญ่">
+      </div>
+      <div class="form-group">
+        <label>กลุ่มที่เข้าพัก</label>
+        <select id="m-group">
+          <option value="B">กลุ่ม B</option>
+          <option value="E">กลุ่ม E</option>
+          <option value="H">กลุ่ม H</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid" style="margin-top:10px;">
+      <div class="form-group"><label>ค่าเช่าห้อง (บาท)</label><input type="number" step="0.01" id="m-rent" oninput="calcModalPreview()"></div>
+      <div class="form-group"><label>ค่ามัดจำของห้องนี้ (บาท)</label><input type="number" step="0.01" id="m-dep"></div>
+      <div class="form-group"><label>จำนวนคนในห้องนี้</label><input type="number" id="m-count" readonly style="background:#f9fafb;"></div>
+    </div>
+
+    <div class="meter-panel">
+      <div class="meter-panel-head"><span>มิเตอร์ไฟ</span><span id="m-elec-sum">0.00 ฿</span></div>
+      <div class="meter-3">
+        <div><label>เลขเข้าพัก</label><input type="number" step="0.1" id="m-estart" oninput="calcModalPreview()"></div>
+        <div><label>เลขออก</label><input type="number" step="0.1" id="m-eend" oninput="calcModalPreview()"></div>
+        <div><label>บาท/หน่วย</label><input type="number" step="0.1" id="m-erate" oninput="calcModalPreview()"></div>
+      </div>
+    </div>
+
+    <div class="meter-panel">
+      <div class="meter-panel-head"><span>มิเตอร์น้ำ</span><span id="m-water-sum">0.00 ฿</span></div>
+      <div class="meter-3">
+        <div><label>เลขเข้าพัก</label><input type="number" step="0.1" id="m-wstart" oninput="calcModalPreview()"></div>
+        <div><label>เลขออก</label><input type="number" step="0.1" id="m-wend" oninput="calcModalPreview()"></div>
+        <div><label>บาท/หน่วย</label><input type="number" step="0.1" id="m-wrate" oninput="calcModalPreview()"></div>
+      </div>
+    </div>
+
+    <div class="price-banner">
+      <span>ยอดค่าเช่า+น้ำไฟ ต่อคนในห้องนี้</span>
+      <strong id="m-perperson">0.00 ฿ / คน</strong>
+    </div>
+
+    <div class="form-grid" style="margin-top:10px;">
+      <div class="form-group"><label>ผู้สำรองจ่าย/รับมัดจำ</label><input type="text" id="m-holder"></div>
+      <div class="form-group">
+        <label>สถานะมัดจำ</label>
+        <select id="m-status">
+          <option value="รอคืนมัดจำ">รอคืนมัดจำ</option>
+          <option value="คืนแล้ว">คืนแล้ว</option>
+          <option value="ยังไม่คืน">ยังไม่คืน</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:16px;">
+      <button class="btn-outline" onclick="closeRoomModal()">ยกเลิก</button>
+      <button class="btn" style="flex:2;" onclick="saveRoomModal()">บันทึกการเปลี่ยนแปลง</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'rotation_money_standalone_v1';
+
+  function createInitialData() {
+    const baseAccommodations = [
+      { rowIndex: 2, id: 'SR-1', province: 'สุรินทร์', rotation: 'รอบ 1', room: 'บ้านสุรินทร์', group: 'H', rent: 9000, deposit: 4000, elecStart: 120, elecEnd: 240, elecRate: 7, waterStart: 10, waterEnd: 25, waterRate: 20, holder: 'ตัวแทนกลุ่ม H', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 3, id: 'SR-2', province: 'สุรินทร์', rotation: 'รอบ 2', room: 'บ้านสุรินทร์', group: 'E', rent: 9000, deposit: 0, elecStart: 240, elecEnd: 350, elecRate: 7, waterStart: 25, waterEnd: 38, waterRate: 20, holder: 'ตัวแทนกลุ่ม E', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 4, id: 'SR-3', province: 'สุรินทร์', rotation: 'รอบ 3', room: 'บ้านสุรินทร์', group: 'B', rent: 9000, deposit: 0, elecStart: 350, elecEnd: 460, elecRate: 7, waterStart: 38, waterEnd: 52, waterRate: 20, holder: 'ตัวแทนกลุ่ม B', depositStatus: 'รอคืนมัดจำ' },
+
+      { rowIndex: 5, id: 'TR-1A', province: 'ตรัง', rotation: 'รอบ 1', room: 'ห้อง 1', group: 'B', rent: 5500, deposit: 2000, elecStart: 80, elecEnd: 150, elecRate: 7, waterStart: 5, waterEnd: 14, waterRate: 20, holder: 'ตัวแทนกลุ่ม B', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 6, id: 'TR-1B', province: 'ตรัง', rotation: 'รอบ 1', room: 'ห้อง 2', group: 'B', rent: 5500, deposit: 2000, elecStart: 90, elecEnd: 165, elecRate: 7, waterStart: 8, waterEnd: 18, waterRate: 20, holder: 'ตัวแทนกลุ่ม B', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 7, id: 'TR-2A', province: 'ตรัง', rotation: 'รอบ 2', room: 'ห้อง 1', group: 'H', rent: 5500, deposit: 0, elecStart: 150, elecEnd: 230, elecRate: 7, waterStart: 14, waterEnd: 24, waterRate: 20, holder: 'ตัวแทนกลุ่ม H', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 8, id: 'TR-2B', province: 'ตรัง', rotation: 'รอบ 2', room: 'ห้อง 2', group: 'H', rent: 5500, deposit: 0, elecStart: 165, elecEnd: 245, elecRate: 7, waterStart: 18, waterEnd: 27, waterRate: 20, holder: 'ตัวแทนกลุ่ม H', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 9, id: 'TR-3A', province: 'ตรัง', rotation: 'รอบ 3', room: 'ห้อง 1', group: 'E', rent: 5500, deposit: 0, elecStart: 230, elecEnd: 310, elecRate: 7, waterStart: 24, waterEnd: 33, waterRate: 20, holder: 'ตัวแทนกลุ่ม E', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 10, id: 'TR-3B', province: 'ตรัง', rotation: 'รอบ 3', room: 'ห้อง 2', group: 'E', rent: 5500, deposit: 0, elecStart: 245, elecEnd: 320, elecRate: 7, waterStart: 27, waterEnd: 36, waterRate: 20, holder: 'ตัวแทนกลุ่ม E', depositStatus: 'รอคืนมัดจำ' },
+
+      { rowIndex: 11, id: 'PR-1A', province: 'ปราจีนบุรี', rotation: 'รอบ 1', room: 'ห้อง 1', group: 'E', rent: 4500, deposit: 1500, elecStart: 50, elecEnd: 110, elecRate: 7, waterStart: 3, waterEnd: 10, waterRate: 20, holder: 'ตัวแทนกลุ่ม E', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 12, id: 'PR-1B', province: 'ปราจีนบุรี', rotation: 'รอบ 1', room: 'ห้อง 2', group: 'E', rent: 4500, deposit: 1500, elecStart: 60, elecEnd: 125, elecRate: 7, waterStart: 4, waterEnd: 12, waterRate: 20, holder: 'ตัวแทนกลุ่ม E', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 13, id: 'PR-1C', province: 'ปราจีนบุรี', rotation: 'รอบ 1', room: 'ห้อง 3', group: 'E', rent: 4500, deposit: 1500, elecStart: 40, elecEnd: 95, elecRate: 7, waterStart: 2, waterEnd: 9, waterRate: 20, holder: 'ตัวแทนกลุ่ม E', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 14, id: 'PR-2A', province: 'ปราจีนบุรี', rotation: 'รอบ 2', room: 'ห้อง 1', group: 'B', rent: 4500, deposit: 0, elecStart: 110, elecEnd: 175, elecRate: 7, waterStart: 10, waterEnd: 18, waterRate: 20, holder: 'ตัวแทนกลุ่ม B', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 15, id: 'PR-2B', province: 'ปราจีนบุรี', rotation: 'รอบ 2', room: 'ห้อง 2', group: 'B', rent: 4500, deposit: 0, elecStart: 125, elecEnd: 190, elecRate: 7, waterStart: 12, waterEnd: 20, waterRate: 20, holder: 'ตัวแทนกลุ่ม B', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 16, id: 'PR-2C', province: 'ปราจีนบุรี', rotation: 'รอบ 2', room: 'ห้อง 3', group: 'B', rent: 4500, deposit: 0, elecStart: 95, elecEnd: 155, elecRate: 7, waterStart: 9, waterEnd: 16, waterRate: 20, holder: 'ตัวแทนกลุ่ม B', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 17, id: 'PR-3A', province: 'ปราจีนบุรี', rotation: 'รอบ 3', room: 'ห้อง 1', group: 'H', rent: 4500, deposit: 0, elecStart: 175, elecEnd: 240, elecRate: 7, waterStart: 18, waterEnd: 26, waterRate: 20, holder: 'ตัวแทนกลุ่ม H', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 18, id: 'PR-3B', province: 'ปราจีนบุรี', rotation: 'รอบ 3', room: 'ห้อง 2', group: 'H', rent: 4500, deposit: 0, elecStart: 190, elecEnd: 255, elecRate: 7, waterStart: 20, waterEnd: 28, waterRate: 20, holder: 'ตัวแทนกลุ่ม H', depositStatus: 'รอคืนมัดจำ' },
+      { rowIndex: 19, id: 'PR-3C', province: 'ปราจีนบุรี', rotation: 'รอบ 3', room: 'ห้อง 3', group: 'H', rent: 4500, deposit: 0, elecStart: 155, elecEnd: 220, elecRate: 7, waterStart: 16, waterEnd: 24, waterRate: 20, holder: 'ตัวแทนกลุ่ม H', depositStatus: 'รอคืนมัดจำ' }
+    ];
+
+    const rawMembers = [
+      { rowIndex: 2, code: 'STD-01', name: 'มินท์', group: 'B', staySurin: true, trangRoom: 'ห้อง 1', prachinRoom: 'ห้อง 1', bank: 'กสิกร/Kbank', accountNo: '091-1-11111-1' },
+      { rowIndex: 3, code: 'STD-02', name: 'ปาล์ม', group: 'B', staySurin: true, trangRoom: 'ห้อง 1', prachinRoom: 'ห้อง 2', bank: 'ไทยพาณิชย์/SCB', accountNo: '092-2-22222-2' },
+      { rowIndex: 4, code: 'STD-03', name: 'ออม', group: 'B', staySurin: true, trangRoom: 'ห้อง 2', prachinRoom: 'ห้อง 3', bank: 'กรุงไทย/KTB', accountNo: '093-3-33333-3' },
+      { rowIndex: 5, code: 'STD-04', name: 'ฟ้า', group: 'E', staySurin: true, trangRoom: 'ห้อง 1', prachinRoom: 'ห้อง 1', bank: 'กสิกร/Kbank', accountNo: '094-4-44444-4' },
+      { rowIndex: 6, code: 'STD-05', name: 'เจมส์', group: 'E', staySurin: true, trangRoom: 'ห้อง 2', prachinRoom: 'ห้อง 2', bank: 'กรุงเทพ/BBL', accountNo: '095-5-55555-5' },
+      { rowIndex: 7, code: 'STD-06', name: 'พลอย', group: 'E', staySurin: true, trangRoom: 'ห้อง 2', prachinRoom: 'ห้อง 3', bank: 'กสิกร/Kbank', accountNo: '096-6-66666-6' },
+      { rowIndex: 8, code: 'STD-07', name: 'กิ๊ฟ', group: 'H', staySurin: true, trangRoom: 'ห้อง 1', prachinRoom: 'ห้อง 1', bank: 'ไทยพาณิชย์/SCB', accountNo: '097-7-77777-7' },
+      { rowIndex: 9, code: 'STD-08', name: 'ตอง', group: 'H', staySurin: true, trangRoom: 'ห้อง 2', prachinRoom: 'ห้อง 2', bank: 'กสิกร/Kbank', accountNo: '098-8-88888-8' },
+      { rowIndex: 10, code: 'STD-09', name: 'บูม', group: 'H', staySurin: true, trangRoom: 'ห้อง 2', prachinRoom: 'ห้อง 3', bank: 'กรุงศรี/BAY', accountNo: '099-9-99999-9' }
+    ];
+
+    const schedules = [
+      { rowIndex: 2, roundLabel: 'งวดที่ 1', title: 'ค่าเช่าและมัดจำรอบแรก', dueDate: '2026-12-25', groups: 'ทุกกลุ่ม (B, E, H)', detail: 'โอนค่าที่พักและมัดจำตามห้องที่เลือกไว้ แล้วแนบสลิปในแท็บแนบสลิป', status: 'เปิดรับโอน' },
+      { rowIndex: 3, roundLabel: 'งวดที่ 2', title: 'สรุปค่าน้ำค่าไฟหลังจบผลัด', dueDate: '2027-01-20', groups: 'ทุกกลุ่ม (B, E, H)', detail: 'จดเลขมิเตอร์น้ำ-ไฟวันออก แล้วคำนวณยอดต่อคน', status: 'กำลังจะถึง' }
+    ];
+
+    const transactions = [
+      { timestamp: '16/12/2026 20:15', name: 'มินท์', group: 'B', type: 'จ่ายค่าห้อง', amount: 2500, slotLabel: 'ตรัง - รอบ 1 - ห้อง 1 (กลุ่ม B)', recipient: 'ตัวแทนกลุ่ม B', slipTime: '20:14 น.', slipUrl: '' }
+    ];
+
+    return recalculateState({
+      rawAccommodations: baseAccommodations,
+      rawMembers: rawMembers,
+      schedules: schedules,
+      transactions: transactions
+    });
+  }
+
+  function recalculateState(rawState) {
+    const rawMembers = rawState.rawMembers || [];
+    const accommodations = (rawState.rawAccommodations || []).map(acc => {
+      const eUnits = Math.max(0, (Number(acc.elecEnd) || 0) - (Number(acc.elecStart) || 0));
+      const wUnits = Math.max(0, (Number(acc.waterEnd) || 0) - (Number(acc.waterStart) || 0));
+      const elecTotal = eUnits * (Number(acc.elecRate) || 0);
+      const waterTotal = wUnits * (Number(acc.waterRate) || 0);
+      const utilityTotal = elecTotal + waterTotal;
+      const rent = Number(acc.rent) || 0;
+
+      const occupants = rawMembers.filter(m =>
+        m.group === acc.group && (
+          (acc.province === 'สุรินทร์' && m.staySurin) ||
+          (acc.province === 'ตรัง' && m.trangRoom === acc.room) ||
+          (acc.province === 'ปราจีนบุรี' && m.prachinRoom === acc.room)
+        )
+      );
+      const memberCount = occupants.length;
+      const perPerson = memberCount > 0 ? (rent + utilityTotal) / memberCount : 0;
+
+      return {
+        ...acc,
+        rent,
+        deposit: Number(acc.deposit) || 0,
+        elecTotal,
+        waterTotal,
+        utilityTotal,
+        memberCount,
+        perPerson
+      };
+    });
+
+    const trangRooms = [...new Set(accommodations.filter(a => a.province === 'ตรัง').map(a => a.room))];
+    const prachinRooms = [...new Set(accommodations.filter(a => a.province === 'ปราจีนบุรี').map(a => a.room))];
+
+    const roomDeposits = [];
+    const surinRows = accommodations.filter(a => a.province === 'สุรินทร์');
+    const surinDepTotal = surinRows.reduce((s, r) => s + r.deposit, 0);
+    const surinPeople = rawMembers.filter(m => m.staySurin).length;
+    roomDeposits.push({
+      province: 'สุรินทร์',
+      room: 'ทั้งหลัง',
+      totalDeposit: surinDepTotal,
+      peopleCount: surinPeople,
+      perPersonDeposit: surinPeople > 0 ? surinDepTotal / surinPeople : 0,
+      statusLabel: surinRows.find(r => r.deposit > 0)?.depositStatus || 'รอคืนมัดจำ'
+    });
+
+    trangRooms.forEach(rm => {
+      const rows = accommodations.filter(a => a.province === 'ตรัง' && a.room === rm);
+      const depTotal = rows.reduce((s, r) => s + r.deposit, 0);
+      const people = rawMembers.filter(m => m.trangRoom === rm).length;
+      roomDeposits.push({
+        province: 'ตรัง',
+        room: rm,
+        totalDeposit: depTotal,
+        peopleCount: people,
+        perPersonDeposit: people > 0 ? depTotal / people : 0,
+        statusLabel: rows.find(r => r.deposit > 0)?.depositStatus || 'รอคืนมัดจำ'
+      });
+    });
+
+    prachinRooms.forEach(rm => {
+      const rows = accommodations.filter(a => a.province === 'ปราจีนบุรี' && a.room === rm);
+      const depTotal = rows.reduce((s, r) => s + r.deposit, 0);
+      const people = rawMembers.filter(m => m.prachinRoom === rm).length;
+      roomDeposits.push({
+        province: 'ปราจีนบุรี',
+        room: rm,
+        totalDeposit: depTotal,
+        peopleCount: people,
+        perPersonDeposit: people > 0 ? depTotal / people : 0,
+        statusLabel: rows.find(r => r.deposit > 0)?.depositStatus || 'รอคืนมัดจำ'
+      });
+    });
+
+    const transactions = rawState.transactions || [];
+    const members = rawMembers.map(m => {
+      const surinSlot = accommodations.find(a => a.province === 'สุรินทร์' && a.group === m.group);
+      const trangSlot = accommodations.find(a => a.province === 'ตรัง' && a.group === m.group && a.room === m.trangRoom);
+      const prachinSlot = accommodations.find(a => a.province === 'ปราจีนบุรี' && a.group === m.group && a.room === m.prachinRoom);
+
+      const surinDue = m.staySurin && surinSlot ? surinSlot.perPerson : 0;
+      const trangDue = m.trangRoom && trangSlot ? trangSlot.perPerson : 0;
+      const prachinDue = m.prachinRoom && prachinSlot ? prachinSlot.perPerson : 0;
+
+      const surinDep = m.staySurin ? (roomDeposits.find(d => d.province === 'สุรินทร์')?.perPersonDeposit || 0) : 0;
+      const trangDep = m.trangRoom ? (roomDeposits.find(d => d.province === 'ตรัง' && d.room === m.trangRoom)?.perPersonDeposit || 0) : 0;
+      const prachinDep = m.prachinRoom ? (roomDeposits.find(d => d.province === 'ปราจีนบุรี' && d.room === m.prachinRoom)?.perPersonDeposit || 0) : 0;
+
+      const depositShare = surinDep + trangDep + prachinDep;
+      const totalDue = surinDue + trangDue + prachinDue + depositShare;
+
+      const paidActual = transactions
+        .filter(t => t.name === m.name && t.type !== 'รับเงินมัดจำคืน')
+        .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      const balance = totalDue - paidActual;
+      const status = balance <= 0.01 ? 'ชำระครบแล้ว' : 'ค้างชำระ';
+
+      return {
+        ...m,
+        surinDue,
+        trangDue,
+        prachinDue,
+        depositShare,
+        totalDue,
+        paidActual,
+        balance,
+        status
+      };
+    });
+
+    return {
+      rawAccommodations: rawState.rawAccommodations,
+      rawMembers,
+      accommodations,
+      members,
+      transactions,
+      roomDeposits,
+      trangRooms: trangRooms.length > 0 ? trangRooms : ['ห้อง 1', 'ห้อง 2'],
+      prachinRooms: prachinRooms.length > 0 ? prachinRooms : ['ห้อง 1', 'ห้อง 2', 'ห้อง 3'],
+      schedules: rawState.schedules || []
+    };
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      rawAccommodations: appData.rawAccommodations,
+      rawMembers: appData.rawMembers,
+      schedules: appData.schedules,
+      transactions: appData.transactions
+    }));
+  }
+
+  function resetDemoData() {
+    if (!confirm('รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    appData = createInitialData();
+    renderAll();
+  }
+
+  let appData = (() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return recalculateState(JSON.parse(saved));
+    } catch (e) {}
+    return createInitialData();
+  })();
+
+  let currentProvinceHome = 'สุรินทร์';
+  let currentHomeGroupFilter = 'ALL';
+  let currentManageGroup = 'ALL';
+  let currentSlipPayload = null;
+  let activeViewedScheduleRow = null;
+
+  const groupRouteOrder = {
+    'B': ['ตรัง', 'ปราจีนบุรี', 'สุรินทร์'],
+    'E': ['ปราจีนบุรี', 'สุรินทร์', 'ตรัง'],
+    'H': ['สุรินทร์', 'ตรัง', 'ปราจีนบุรี']
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderAll();
+  });
+
+  function switchMainTab(tabId, btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchGroupSubTab(grpKey, btn) {
+    document.querySelectorAll('#tab-group-expenses .sub-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#tab-group-expenses .sub-pane').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('sub-' + grpKey).classList.add('active');
+  }
+
+  function fmt(num) {
+    return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function copyAcc(text) {
+    if (!text) return;
+    navigator.clipboard?.writeText(text);
+    alert('คัดลอกเลขบัญชี: ' + text);
+  }
+
+  function renderAll() {
+    saveState();
+    renderPaymentSchedules();
+    renderHomeKpiAndMembersTable();
+    renderProvinceBarChart();
+    renderHomeSlotsCards();
+    renderRoomDepositCards();
+    renderEachGroupSubTab();
+    renderEditBankTable();
+    renderAddMemberRoomDropdowns();
+    renderTxFormAndHistory();
+  }
+
+  function renderPaymentSchedules() {
+    const container = document.getElementById('payment-schedule-cards');
+    const list = appData.schedules || [];
+    if (list.length === 0) {
+      container.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text-sub);">ยังไม่มีกำหนดการ กด "+ เพิ่มกำหนดการ" ด้านบนได้เลย</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(s => {
+      let stCls = 'sched-status st-upcoming';
+      if (s.status === 'เปิดรับโอน') stCls = 'sched-status st-open';
+      else if (s.status === 'เสร็จสิ้น') stCls = 'sched-status st-done';
+
+      return `
+        <div class="sched-header-card" onclick="openViewScheduleModal(${s.rowIndex})">
+          <div>
+            <div class="sched-meta-line">${s.roundLabel || 'งวด'} • ${s.dueDate || 'ไม่ระบุวัน'}</div>
+            <div class="sched-headline">${s.title || 'ไม่มีหัวข้อ'}</div>
+          </div>
+          <span class="${stCls}">${s.status}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openViewScheduleModal(rowIndex) {
+    const s = (appData.schedules || []).find(item => item.rowIndex === rowIndex);
+    if (!s) return;
+    activeViewedScheduleRow = s.rowIndex;
+
+    let stCls = 'sched-status st-upcoming';
+    if (s.status === 'เปิดรับโอน') stCls = 'sched-status st-open';
+    else if (s.status === 'เสร็จสิ้น') stCls = 'sched-status st-done';
+
+    document.getElementById('v-sched-round').innerText = s.roundLabel || 'รายละเอียดกำหนดการ';
+    document.getElementById('v-sched-title').innerText = s.title || '-';
+    const stEl = document.getElementById('v-sched-status');
+    stEl.className = stCls;
+    stEl.innerText = s.status || '-';
+    document.getElementById('v-sched-date').innerText = s.dueDate || '-';
+    document.getElementById('v-sched-groups').innerText = s.groups || '-';
+    document.getElementById('v-sched-detail').innerText = s.detail || '-';
+
+    document.getElementById('view-schedule-modal').classList.add('open');
+  }
+
+  function closeViewScheduleModal() {
+    document.getElementById('view-schedule-modal').classList.remove('open');
+  }
+
+  function editFromViewSchedule() {
+    const row = activeViewedScheduleRow;
+    closeViewScheduleModal();
+    openScheduleModal(row);
+  }
+
+  function openScheduleModal(rowIndex) {
+    const delBtn = document.getElementById('btn-del-sched');
+    if (rowIndex) {
+      const s = (appData.schedules || []).find(item => item.rowIndex === rowIndex);
+      if (!s) return;
+      document.getElementById('sched-modal-title').innerText = 'แก้ไขกำหนดการจ่ายเงิน';
+      document.getElementById('s-rowIndex').value = s.rowIndex;
+      document.getElementById('s-round').value = s.roundLabel;
+      document.getElementById('s-date').value = s.dueDate;
+      document.getElementById('s-title').value = s.title;
+      document.getElementById('s-groups').value = s.groups;
+      document.getElementById('s-status').value = s.status;
+      document.getElementById('s-detail').value = s.detail;
+      delBtn.style.display = 'block';
+    } else {
+      document.getElementById('sched-modal-title').innerText = 'เพิ่มกำหนดการจ่ายเงิน';
+      document.getElementById('s-rowIndex').value = '';
+      document.getElementById('s-round').value = `งวดที่ ${(appData.schedules || []).length + 1}`;
+      document.getElementById('s-date').value = '';
+      document.getElementById('s-title').value = '';
+      document.getElementById('s-groups').value = 'ทุกกลุ่ม (B, E, H)';
+      document.getElementById('s-status').value = 'กำลังจะถึง';
+      document.getElementById('s-detail').value = '';
+      delBtn.style.display = 'none';
+    }
+    document.getElementById('schedule-modal').classList.add('open');
+  }
+
+  function closeScheduleModal() {
+    document.getElementById('schedule-modal').classList.remove('open');
+  }
+
+  function submitScheduleModal() {
+    const payload = {
+      rowIndex: Number(document.getElementById('s-rowIndex').value) || 0,
+      roundLabel: document.getElementById('s-round').value,
+      dueDate: document.getElementById('s-date').value,
+      title: document.getElementById('s-title').value,
+      groups: document.getElementById('s-groups').value,
+      status: document.getElementById('s-status').value,
+      detail: document.getElementById('s-detail').value
+    };
+    if (!payload.title) { alert('กรุณากรอกจั่วหัวรายการ'); return; }
+    if (payload.rowIndex) {
+      appData.schedules = appData.schedules.map(s => s.rowIndex === payload.rowIndex ? payload : s);
+    } else {
+      const nextRow = Math.max(2, ...appData.schedules.map(s => s.rowIndex || 2)) + 1;
+      appData.schedules.push({ ...payload, rowIndex: nextRow });
+    }
+    appData = recalculateState(appData);
+    closeScheduleModal();
+    renderAll();
+  }
+
+  function removeSchedule() {
+    const r = Number(document.getElementById('s-rowIndex').value);
+    if (!r || !confirm('ต้องการลบกำหนดการนี้ใช่หรือไม่?')) return;
+    appData.schedules = appData.schedules.filter(s => s.rowIndex !== r);
+    appData = recalculateState(appData);
+    closeScheduleModal();
+    renderAll();
+  }
+
+  function filterHomeMembers(grp, btn) {
+    currentHomeGroupFilter = grp;
+    document.querySelectorAll('#tab-home-overview .sub-btn').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderHomeAllMembersTable();
+  }
+
+  function renderHomeKpiAndMembersTable() {
+    const sumAllDue = appData.members.reduce((s, m) => s + m.totalDue, 0);
+    const sumAllPaid = appData.members.reduce((s, m) => s + m.paidActual, 0);
+    const sumAllDepShare = appData.members.reduce((s, m) => s + m.depositShare, 0);
+    const sumAllBal = appData.members.reduce((s, m) => s + m.balance, 0);
+
+    document.getElementById('home-members-kpi').innerHTML = `
+      <div class="kpi-card"><span>ยอดรวมทั้งหมด</span><strong>${fmt(sumAllDue)} ฿</strong></div>
+      <div class="kpi-card"><span>มัดจำรวมทุกห้อง</span><strong>${fmt(sumAllDepShare)} ฿</strong></div>
+      <div class="kpi-card"><span>จ่ายแล้วรวม</span><strong style="color:var(--success);">${fmt(sumAllPaid)} ฿</strong></div>
+      <div class="kpi-card"><span>คงเหลือสุทธิ</span><strong style="color:${sumAllBal > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(sumAllBal)} ฿</strong></div>
+    `;
+    renderHomeAllMembersTable();
+  }
+
+  function renderHomeAllMembersTable() {
+    document.getElementById('home-count-all').innerText = appData.members.length;
+    const keyword = document.getElementById('home-search-name').value.toLowerCase();
+    const filtered = appData.members.filter(m => {
+      const matchGrp = currentHomeGroupFilter === 'ALL' || m.group === currentHomeGroupFilter;
+      const matchKw = m.name.toLowerCase().includes(keyword) ||
+        (m.trangRoom && m.trangRoom.toLowerCase().includes(keyword)) ||
+        (m.prachinRoom && m.prachinRoom.toLowerCase().includes(keyword)) ||
+        (m.accountNo && m.accountNo.toLowerCase().includes(keyword)) ||
+        (m.bank && m.bank.toLowerCase().includes(keyword));
+      return matchGrp && matchKw;
+    });
+    document.getElementById('home-all-members-tbody').innerHTML = filtered.map(buildMemberRowHtml).join('');
+  }
+
+  function renderProvinceBarChart() {
+    const provinces = ['สุรินทร์', 'ตรัง', 'ปราจีนบุรี'];
+    const provTotals = provinces.map(prov => {
+      const rows = appData.accommodations.filter(a => a.province === prov);
+      const rentSum = rows.reduce((s, r) => s + r.rent, 0);
+      const utilSum = rows.reduce((s, r) => s + r.utilityTotal, 0);
+      return { prov, total: rentSum + utilSum, rentSum, utilSum };
+    });
+    const maxVal = Math.max(...provTotals.map(p => p.total), 1);
+
+    document.getElementById('province-bar-chart').innerHTML = provTotals.map(p => {
+      const pct = Math.round((p.total / maxVal) * 100);
+      return `
+        <div class="bar-item">
+          <div class="bar-meta"><span>${p.prov}</span><strong>${fmt(p.total)} ฿</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          <div class="bar-sub">ค่าเช่า ${fmt(p.rentSum)} ฿ • น้ำไฟ ${fmt(p.utilSum)} ฿</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function filterProvinceHome(prov, btn) {
+    currentProvinceHome = prov;
+    document.querySelectorAll('#tab-rotation-table .sub-btn').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderHomeSlotsCards();
+    renderRoomDepositCards();
+  }
+
+  function renderHomeSlotsCards() {
+    const container = document.getElementById('home-slots-cards');
+    container.className = currentProvinceHome === 'ตรัง' ? 'grid-2' : 'grid-3';
+    const slots = appData.accommodations.filter(a => a.province === currentProvinceHome);
+
+    container.innerHTML = slots.map(acc => {
+      const eUnits = Math.max(0, acc.elecEnd - acc.elecStart);
+      const wUnits = Math.max(0, acc.waterEnd - acc.waterStart);
+      const occupants = appData.members
+        .filter(m => m.group === acc.group && (
+          (acc.province === 'สุรินทร์' && m.staySurin) ||
+          (acc.province === 'ตรัง' && m.trangRoom === acc.room) ||
+          (acc.province === 'ปราจีนบุรี' && m.prachinRoom === acc.room)
+        ))
+        .map(m => m.name)
+        .join(', ');
+
+      return `
+      <div class="card">
+        <div>
+          <div class="card-top">
+            <div>
+              <h3 class="card-title">${acc.room}</h3>
+              <div class="card-sub">${acc.province} • ${acc.rotation}</div>
+            </div>
+            <span class="group-txt">กลุ่ม ${acc.group} (${acc.memberCount} คน)</span>
+          </div>
+          <div style="font-size:0.9rem; color:var(--text-sub); margin-bottom:10px;">
+            ผู้เข้าพัก: <strong style="color:var(--text);">${occupants || '-'}</strong>
+          </div>
+          <div class="data-list">
+            <div class="data-row"><span>ค่าเช่า</span><strong>${fmt(acc.rent)} ฿</strong></div>
+            <div class="data-row"><span>ค่าไฟ (${eUnits} หน่วย)</span><strong>${fmt(acc.elecTotal)} ฿</strong></div>
+            <div class="data-row"><span>ค่าน้ำ (${wUnits} หน่วย)</span><strong>${fmt(acc.waterTotal)} ฿</strong></div>
+            <div class="data-row"><span>มัดจำ (${acc.depositStatus})</span><strong>${fmt(acc.deposit)} ฿</strong></div>
+          </div>
+        </div>
+        <div>
+          <div class="price-banner" style="margin-bottom:10px;">
+            <span>ค่าห้อง+น้ำไฟ / คน</span>
+            <strong>${fmt(acc.perPerson)} ฿</strong>
+          </div>
+          <button class="btn-outline" onclick="openRoomModal(${acc.rowIndex})">แก้ไขชื่อห้อง / มัดจำ / มิเตอร์</button>
+        </div>
+      </div>
+    `}).join('');
+  }
+
+  function renderRoomDepositCards() {
+    const container = document.getElementById('room-deposit-cards');
+    container.className = currentProvinceHome === 'ตรัง' ? 'grid-2' : 'grid-3';
+    const deps = (appData.roomDeposits || []).filter(d => d.province === currentProvinceHome);
+    container.innerHTML = deps.map(d => `
+      <div class="card">
+        <div>
+          <div class="card-top">
+            <div>
+              <h3 class="card-title">${d.province} • ${d.room}</h3>
+              <div class="card-sub">${d.statusLabel}</div>
+            </div>
+            <span class="group-txt">${d.peopleCount} คน</span>
+          </div>
+          <div class="data-list">
+            <div class="data-row"><span>มัดจำรวม</span><strong>${fmt(d.totalDeposit)} ฿</strong></div>
+          </div>
+        </div>
+        <div class="price-banner">
+          <span>มัดจำต่อคน</span>
+          <strong>${fmt(d.perPersonDeposit)} ฿</strong>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openRoomModal(rowIndex) {
+    const acc = appData.accommodations.find(a => a.rowIndex === rowIndex);
+    if (!acc) return;
+
+    document.getElementById('m-rowIndex').value = acc.rowIndex;
+    document.getElementById('modal-title').innerText = `${acc.province} • ${acc.rotation}`;
+    document.getElementById('m-room').value = acc.room;
+    document.getElementById('m-group').value = acc.group;
+    document.getElementById('m-rent').value = acc.rent;
+    document.getElementById('m-dep').value = acc.deposit;
+    document.getElementById('m-count').value = acc.memberCount;
+    document.getElementById('m-estart').value = acc.elecStart;
+    document.getElementById('m-eend').value = acc.elecEnd;
+    document.getElementById('m-erate').value = acc.elecRate;
+    document.getElementById('m-wstart').value = acc.waterStart;
+    document.getElementById('m-wend').value = acc.waterEnd;
+    document.getElementById('m-wrate').value = acc.waterRate;
+    document.getElementById('m-holder').value = acc.holder;
+    document.getElementById('m-status').value = acc.depositStatus;
+
+    calcModalPreview();
+    document.getElementById('edit-room-modal').classList.add('open');
+  }
+
+  function closeRoomModal() {
+    document.getElementById('edit-room-modal').classList.remove('open');
+  }
+
+  function calcModalPreview() {
+    const rent = Number(document.getElementById('m-rent').value) || 0;
+    const eStart = Number(document.getElementById('m-estart').value) || 0;
+    const eEnd = Number(document.getElementById('m-eend').value) || 0;
+    const eRate = Number(document.getElementById('m-erate').value) || 0;
+    const eUnits = Math.max(0, eEnd - eStart);
+    const eCost = eUnits * eRate;
+    document.getElementById('m-elec-sum').innerText = `${eUnits} หน่วย = ${fmt(eCost)} ฿`;
+
+    const wStart = Number(document.getElementById('m-wstart').value) || 0;
+    const wEnd = Number(document.getElementById('m-wend').value) || 0;
+    const wRate = Number(document.getElementById('m-wrate').value) || 0;
+    const wUnits = Math.max(0, wEnd - wStart);
+    const wCost = wUnits * wRate;
+    document.getElementById('m-water-sum').innerText = `${wUnits} หน่วย = ${fmt(wCost)} ฿`;
+
+    const count = Number(document.getElementById('m-count').value) || 0;
+    const perPerson = count > 0 ? (rent + eCost + wCost) / count : 0;
+    document.getElementById('m-perperson').innerText = `${fmt(perPerson)} ฿ / คน`;
+  }
+
+  function saveRoomModal() {
+    const rowIndex = Number(document.getElementById('m-rowIndex').value);
+    const roomInput = document.getElementById('m-room').value.trim();
+    if (!roomInput) { alert('กรุณากรอกชื่อห้อง'); return; }
+
+    const currentAcc = appData.rawAccommodations.find(a => a.rowIndex === rowIndex);
+    const oldRoom = currentAcc ? currentAcc.room : '';
+    const province = currentAcc ? currentAcc.province : '';
+
+    if (oldRoom && roomInput !== oldRoom && (province === 'ตรัง' || province === 'ปราจีนบุรี')) {
+      appData.rawMembers = appData.rawMembers.map(m => {
+        if (province === 'ตรัง' && m.trangRoom === oldRoom) return { ...m, trangRoom: roomInput };
+        if (province === 'ปราจีนบุรี' && m.prachinRoom === oldRoom) return { ...m, prachinRoom: roomInput };
+        return m;
+      });
+    }
+
+    appData.rawAccommodations = appData.rawAccommodations.map(a => a.rowIndex === rowIndex ? {
+      ...a,
+      room: roomInput,
+      group: document.getElementById('m-group').value,
+      rent: Number(document.getElementById('m-rent').value) || 0,
+      deposit: Number(document.getElementById('m-dep').value) || 0,
+      elecStart: Number(document.getElementById('m-estart').value) || 0,
+      elecEnd: Number(document.getElementById('m-eend').value) || 0,
+      elecRate: Number(document.getElementById('m-erate').value) || 0,
+      waterStart: Number(document.getElementById('m-wstart').value) || 0,
+      waterEnd: Number(document.getElementById('m-wend').value) || 0,
+      waterRate: Number(document.getElementById('m-wrate').value) || 0,
+      holder: document.getElementById('m-holder').value,
+      depositStatus: document.getElementById('m-status').value
+    } : a);
+
+    appData = recalculateState(appData);
+    closeRoomModal();
+    renderAll();
+  }
+
+  function buildMemberRowHtml(m) {
+    let statusClass = 'status-paid';
+    let balText = fmt(m.balance);
+    if (m.balance > 0.01) {
+      statusClass = 'status-due';
+      balText = '+' + fmt(m.balance);
+    } else if (m.balance < -0.01) {
+      statusClass = 'status-refund';
+      balText = fmt(m.balance);
+    } else {
+      balText = '0.00';
+    }
+
+    const bankHtml = (m.bank || m.accountNo)
+      ? `${m.bank || ''} ${m.accountNo || ''}` +
+        (m.accountNo ? `<button class="copy-btn" onclick="copyAcc('${m.accountNo}')">คัดลอก</button>` : '')
+      : '<span class="muted-dash">-</span>';
+
+    const trangCell = m.trangRoom
+      ? `<div>${fmt(m.trangDue)}</div><span class="room-sub">${m.trangRoom}</span>`
+      : '<span class="muted-dash">-</span>';
+
+    const prachinCell = m.prachinRoom
+      ? `<div>${fmt(m.prachinDue)}</div><span class="room-sub">${m.prachinRoom}</span>`
+      : '<span class="muted-dash">-</span>';
+
+    return `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td><span class="group-txt">${m.group}</span></td>
+        <td>${bankHtml}</td>
+        <td class="num">${m.staySurin ? fmt(m.surinDue) : '<span class="muted-dash">-</span>'}</td>
+        <td class="num">${trangCell}</td>
+        <td class="num">${prachinCell}</td>
+        <td class="num">${fmt(m.depositShare)}</td>
+        <td class="num"><strong>${fmt(m.totalDue)}</strong></td>
+        <td class="num">${fmt(m.paidActual)}</td>
+        <td class="num ${statusClass}">${balText}</td>
+        <td class="${statusClass}">${m.status}</td>
+      </tr>
+    `;
+  }
+
+  function renderEachGroupSubTab() {
+    ['B', 'E', 'H'].forEach(grp => {
+      const container = document.getElementById('sub-' + grp);
+      const groupMembers = appData.members.filter(m => m.group === grp);
+      const order = groupRouteOrder[grp] || [];
+      const groupTxs = appData.transactions.filter(t => t.group === grp);
+
+      const sumTotalDue = groupMembers.reduce((s, m) => s + m.totalDue, 0);
+      const sumDepShare = groupMembers.reduce((s, m) => s + m.depositShare, 0);
+      const sumPaid = groupMembers.reduce((s, m) => s + m.paidActual, 0);
+      const sumBalance = groupMembers.reduce((s, m) => s + m.balance, 0);
+
+      const provCardsHtml = order.map((prov, idx) => {
+        const rows = appData.accommodations.filter(a => a.group === grp && a.province === prov);
+        const totalPeople = rows.reduce((s, r) => s + r.memberCount, 0);
+        const roomBreakdown = rows.map(r => {
+          const depInfo = (appData.roomDeposits || []).find(d => d.province === prov && d.room === r.room);
+          const depRate = depInfo ? depInfo.perPersonDeposit : 0;
+          return `
+            <div class="data-row">
+              <span>${r.room} (${r.memberCount} คน • มัดจำ ${fmt(depRate)}฿)</span>
+              <strong>${fmt(r.perPerson)} ฿/คน</strong>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <div>
+                  <h3 class="card-title">${prov}</h3>
+                  <div class="card-sub">รอบที่ ${idx + 1}</div>
+                </div>
+                <span class="group-txt">รวม ${totalPeople} คน</span>
+              </div>
+              <div class="data-list">${roomBreakdown}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid-4">
+          <div class="kpi-card"><span>ยอดรวมกลุ่ม ${grp}</span><strong>${fmt(sumTotalDue)} ฿</strong></div>
+          <div class="kpi-card"><span>มัดจำของกลุ่ม ${grp}</span><strong>${fmt(sumDepShare)} ฿</strong></div>
+          <div class="kpi-card"><span>จ่ายแล้ว</span><strong style="color:var(--success);">${fmt(sumPaid)} ฿</strong></div>
+          <div class="kpi-card"><span>คงเหลือสุทธิ</span><strong style="color:${sumBalance > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(sumBalance)} ฿</strong></div>
+        </div>
+        <div class="sec-head"><h2>ยอดรายห้องในแต่ละรอบ (${order.join(' → ')})</h2></div>
+        <div class="grid-3">${provCardsHtml}</div>
+        <div class="sec-head"><h2>สมาชิกกลุ่ม ${grp} (${groupMembers.length} คน)</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ชื่อ</th>
+                <th>กลุ่ม</th>
+                <th>บัญชีรับโอน / คืนมัดจำ</th>
+                <th class="num">สุรินทร์</th>
+                <th class="num">ตรัง</th>
+                <th class="num">ปราจีนบุรี</th>
+                <th class="num">มัดจำ</th>
+                <th class="num">รวมต้องโอน</th>
+                <th class="num">จ่ายแล้ว</th>
+                <th class="num">คงเหลือ</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody>${groupMembers.map(buildMemberRowHtml).join('')}</tbody>
+          </table>
+        </div>
+        <div class="sec-head"><h2>ประวัติสลิปกลุ่ม ${grp}</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>เวลาบันทึก</th>
+                <th>ผู้โอน</th>
+                <th>รายการที่พัก</th>
+                <th>ประเภท</th>
+                <th class="num">จำนวนเงิน</th>
+                <th>โอนให้ใคร</th>
+                <th>เวลาในสลิป</th>
+                <th>สลิป</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${groupTxs.length > 0 ? groupTxs.map(t => `
+                <tr>
+                  <td>${t.timestamp}</td>
+                  <td><strong>${t.name}</strong></td>
+                  <td>${t.slotLabel}</td>
+                  <td>${t.type}</td>
+                  <td class="num">${fmt(t.amount)}</td>
+                  <td>${t.recipient}</td>
+                  <td>${t.slipTime}</td>
+                  <td>${t.slipUrl ? `<a href="${t.slipUrl}" target="_blank" class="slip-link">ดูสลิป</a>` : '-'}</td>
+                </tr>
+              `).join('') : '<tr><td colspan="8" style="text-align:center; color:var(--text-sub); padding:20px;">ยังไม่มีประวัติสลิปในกลุ่มนี้</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    });
+  }
+
+  function filterManageGroup(grp, btn) {
+    currentManageGroup = grp;
+    document.querySelectorAll('#tab-members-manage .sub-btn').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderEditBankTable();
+  }
+
+  function renderEditBankTable() {
+    const tbody = document.getElementById('edit-bank-tbody');
+    const filtered = appData.members.filter(m => currentManageGroup === 'ALL' || m.group === currentManageGroup);
+    const tRooms = appData.trangRooms || ['ห้อง 1', 'ห้อง 2'];
+    const pRooms = appData.prachinRooms || ['ห้อง 1', 'ห้อง 2', 'ห้อง 3'];
+
+    tbody.innerHTML = filtered.map(m => {
+      const tOptions = `<option value="">-- ไม่ได้พัก --</option>` +
+        tRooms.map(r => `<option value="${r}" ${m.trangRoom === r ? 'selected' : ''}>${r}</option>`).join('');
+      const pOptions = `<option value="">-- ไม่ได้พัก --</option>` +
+        pRooms.map(r => `<option value="${r}" ${m.prachinRoom === r ? 'selected' : ''}>${r}</option>`).join('');
+
+      return `
+        <tr>
+          <td><strong>${m.name}</strong></td>
+          <td><span class="group-txt">${m.group}</span></td>
+          <td style="text-align:center;"><input type="checkbox" id="stay-s-${m.rowIndex}" ${m.staySurin ? 'checked' : ''} style="width:17px; height:17px; cursor:pointer;"></td>
+          <td><select id="room-t-${m.rowIndex}">${tOptions}</select></td>
+          <td><select id="room-p-${m.rowIndex}">${pOptions}</select></td>
+          <td><input type="text" id="bank-${m.rowIndex}" value="${m.bank}" placeholder="ธนาคาร"></td>
+          <td><input type="text" id="accno-${m.rowIndex}" value="${m.accountNo}" placeholder="เลขบัญชี"></td>
+          <td><button class="btn" style="padding:6px 14px; font-size:0.9rem;" onclick="saveMemberProfile(${m.rowIndex})">บันทึก</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderAddMemberRoomDropdowns() {
+    const tRooms = appData.trangRooms || ['ห้อง 1', 'ห้อง 2'];
+    const pRooms = appData.prachinRooms || ['ห้อง 1', 'ห้อง 2', 'ห้อง 3'];
+    document.getElementById('new-trang-room').innerHTML =
+      tRooms.map(r => `<option value="${r}">${r}</option>`).join('') +
+      '<option value="">-- ไม่ได้พัก --</option>';
+    document.getElementById('new-prachin-room').innerHTML =
+      pRooms.map(r => `<option value="${r}">${r}</option>`).join('') +
+      '<option value="">-- ไม่ได้พัก --</option>';
+  }
+
+  function saveMemberProfile(rowIndex) {
+    appData.rawMembers = appData.rawMembers.map(m => m.rowIndex === rowIndex ? {
+      ...m,
+      staySurin: document.getElementById(`stay-s-${rowIndex}`).checked,
+      trangRoom: document.getElementById(`room-t-${rowIndex}`).value,
+      prachinRoom: document.getElementById(`room-p-${rowIndex}`).value,
+      bank: document.getElementById(`bank-${rowIndex}`).value,
+      accountNo: document.getElementById(`accno-${rowIndex}`).value
+    } : m);
+    appData = recalculateState(appData);
+    renderAll();
+    alert('บันทึกห้องพักและคำนวณยอดเรียบร้อย!');
+  }
+
+  function submitMember(e) {
+    e.preventDefault();
+    const nextRow = Math.max(2, ...appData.rawMembers.map(m => m.rowIndex || 2)) + 1;
+    const code = 'STD-' + String(appData.rawMembers.length + 1).padStart(2, '0');
+    appData.rawMembers.push({
+      rowIndex: nextRow,
+      code,
+      name: document.getElementById('new-mem-name').value.trim(),
+      group: document.getElementById('new-mem-group').value,
+      staySurin: document.getElementById('new-stay-surin').value === '1',
+      trangRoom: document.getElementById('new-trang-room').value,
+      prachinRoom: document.getElementById('new-prachin-room').value,
+      bank: document.getElementById('new-mem-bank').value,
+      accountNo: document.getElementById('new-mem-acc').value
+    });
+    appData = recalculateState(appData);
+    renderAll();
+    document.getElementById('new-mem-name').value = '';
+    document.getElementById('new-mem-bank').value = '';
+    document.getElementById('new-mem-acc').value = '';
+    alert('เพิ่มรายชื่อเรียบร้อย!');
+  }
+
+  function renderTxFormAndHistory() {
+    const select = document.getElementById('tx-name');
+    select.innerHTML = '<option value="">-- เลือกชื่อ --</option>' +
+      appData.members.map(m => `<option value="${m.name}" data-group="${m.group}">${m.name} (กลุ่ม ${m.group})</option>`).join('');
+
+    updateSlotDropdown('');
+
+    const tbody = document.getElementById('tx-tbody');
+    tbody.innerHTML = appData.transactions.length > 0
+      ? appData.transactions.map(t => `
+        <tr>
+          <td>${t.timestamp}</td>
+          <td><strong>${t.name}</strong></td>
+          <td>${t.group}</td>
+          <td>${t.slotLabel}</td>
+          <td>${t.type}</td>
+          <td class="num">${fmt(t.amount)}</td>
+          <td>${t.recipient}</td>
+          <td>${t.slipTime}</td>
+          <td>${t.slipUrl ? `<a href="${t.slipUrl}" target="_blank" class="slip-link">ดูสลิป</a>` : '<span class="muted-dash">แนบในเครื่อง</span>'}</td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="9" style="text-align:center; color:var(--text-sub); padding:20px;">ยังไม่มีรายการบันทึก</td></tr>';
+  }
+
+  function autoSelectGroup() {
+    const select = document.getElementById('tx-name');
+    const opt = select.options[select.selectedIndex];
+    const grp = opt ? (opt.getAttribute('data-group') || '') : '';
+    document.getElementById('tx-group').value = grp;
+    document.getElementById('tx-group-display').value = grp ? 'กลุ่ม ' + grp : '';
+    updateSlotDropdown(grp);
+  }
+
+  function updateSlotDropdown(grp) {
+    const slotSelect = document.getElementById('tx-slot');
+    const relevantSlots = grp
+      ? appData.accommodations.filter(a => a.group === grp)
+      : appData.accommodations;
+
+    const depOptions = (appData.roomDeposits || [])
+      .map(d => `<option value="มัดจำ • ${d.province} (${d.room})">มัดจำ • ${d.province} (${d.room}) • ${fmt(d.perPersonDeposit)}฿</option>`)
+      .join('');
+
+    slotSelect.innerHTML = relevantSlots.map(s => {
+      const label = `${s.province} - ${s.rotation} - ${s.room} (กลุ่ม ${s.group})`;
+      return `<option value="${label}">${label} • ${fmt(s.perPerson)}฿</option>`;
+    }).join('') + depOptions + '<option value="จ่ายรวมทุกรอบ">จ่ายรวมทุกรอบ</option>';
+  }
+
+  async function handleSlipUpload(e) {
+    const file = e.target.files[0];
+    const box = document.getElementById('ocr-result-box');
+    const statusText = document.getElementById('ocr-status-text');
+    const submitBtn = document.getElementById('btn-submit-tx');
+
+    if (!file) {
+      box.style.display = 'none';
+      submitBtn.disabled = true;
+      return;
+    }
+
+    box.style.display = 'block';
+    submitBtn.disabled = true;
+    statusText.innerText = '⏳ กำลังสแกนข้อมูลจากสลิป...';
+    statusText.style.color = 'var(--warning)';
+
+    const compressed = await compressImage(file);
+    currentSlipPayload = compressed;
+    document.getElementById('slip-preview-img').src = compressed.dataUrl;
+
+    try {
+      const result = await Tesseract.recognize(compressed.dataUrl, 'tha+eng');
+      const parsed = parseSlipText(result.data.text || '');
+
+      document.getElementById('tx-amount').value = parsed.amount || '';
+      document.getElementById('tx-recipient').value = parsed.recipient || 'ไม่พบชื่อผู้รับในสลิป';
+      document.getElementById('tx-sliptime').value = parsed.time || 'ไม่พบเวลาในสลิป';
+
+      statusText.innerText = '✅ อ่านข้อมูลเรียบร้อย';
+      statusText.style.color = 'var(--success)';
+      submitBtn.disabled = false;
+    } catch (err) {
+      statusText.innerText = '⚠️ กรุณาตรวจสอบข้อมูลด้านล่าง';
+      statusText.style.color = 'var(--danger)';
+      submitBtn.disabled = false;
+    }
+  }
+
+  function parseSlipText(text) {
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    let amount = '';
+    let recipient = '';
+    let time = '';
+
+    const amountMatches = text.match(/(\d{1,3}(?:,\d{3})*\.\d{2})/g);
+    if (amountMatches && amountMatches.length > 0) {
+      const nums = amountMatches.map(s => parseFloat(s.replace(/,/g, ''))).filter(n => n > 0 && n < 500000);
+      if (nums.length > 0) amount = nums[0].toFixed(2);
+    }
+
+    const timeOnly = text.match(/(\d{1,2}:\d{2}(?::\d{2})?\s*(?:น\.)?)/);
+    if (timeOnly) time = timeOnly[1];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^(?:ไปยัง|ถึง|ผู้รับ|To)\b/i.test(line)) {
+        const cleaned = line.replace(/^(?:ไปยัง|ถึง|ผู้รับ|To)[:\s]*/i, '').trim();
+        recipient = cleaned.length > 2 ? cleaned : (lines[i + 1] || '');
+        break;
+      }
+    }
+
+    return { amount, recipient, time };
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 1100;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          resolve({ dataUrl, name: file.name });
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function submitTransaction(e) {
+    e.preventDefault();
+    if (!currentSlipPayload) return;
+
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+    appData.transactions.unshift({
+      timestamp: ts,
+      name: document.getElementById('tx-name').value,
+      group: document.getElementById('tx-group').value,
+      slotLabel: document.getElementById('tx-slot').value,
+      type: document.getElementById('tx-type').value,
+      amount: Number(document.getElementById('tx-amount').value) || 0,
+      recipient: document.getElementById('tx-recipient').value,
+      slipTime: document.getElementById('tx-sliptime').value,
+      slipUrl: ''
+    });
+
+    appData = recalculateState(appData);
+    renderAll();
+    document.getElementById('tx-form').reset();
+    document.getElementById('ocr-result-box').style.display = 'none';
+    document.getElementById('btn-submit-tx').disabled = true;
+    currentSlipPayload = null;
+    alert('บันทึกสลิปลงเครื่องเรียบร้อย!');
+  }
+</script>
+</body>
+</html>
